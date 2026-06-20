@@ -363,7 +363,7 @@ if __name__ == "__main__":
     ║           🔍 ForensicEXIF v1.0.0             ║
     ║     Digital Forensic Metadata Analyzer       ║
     ║                                              ║
-    ║  Open http://127.0.0.1:5000 in your browser  ║
+    ║  Open http://127.0.0.1:8080 in your browser  ║
     ╚══════════════════════════════════════════════╝
     """)
-    app.run(debug=True, host="127.0.0.1", port=5000)
+    app.run(debug=True, host="127.0.0.1", port=8080)
