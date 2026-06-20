@@ -1,0 +1,105 @@
+/* --- Scrollbar --- */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: #1e2733;
+    border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #2a3748;
+}
+
+/* --- Spinner --- */
+.spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #1e2733;
+    border-top-color: #39bae6;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* --- Tab Buttons --- */
+.tab-btn {
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #8a9199;
+    transition: all 0.2s;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+}
+.tab-btn:hover {
+    color: #c0c6cc;
+    background: rgba(57, 186, 230, 0.08);
+}
+.tab-btn.active {
+    color: #ffffff;
+    background: #1e2733;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+/* --- Drop Zone Active --- */
+#drop-zone.border-accent {
+    border-color: #39bae6 !important;
+}
+#drop-zone.bg-accent-dim\/20 {
+    background: rgba(26, 58, 74, 0.3) !important;
+}
+
+/* --- Leaflet Overrides --- */
+#gps-map {
+    background: #0a0e14;
+}
+.leaflet-container {
+    background: #0a0e14 !important;
+}
+.leaflet-control-zoom a {
+    background: #131820 !important;
+    color: #8a9199 !important;
+    border-color: #1e2733 !important;
+}
+.leaflet-control-attribution {
+    background: rgba(10, 14, 20, 0.8) !important;
+    color: #8a9199 !important;
+    font-size: 10px !important;
+}
+.leaflet-popup-content-wrapper {
+    background: #131820 !important;
+    color: #c0c6cc !important;
+    border: 1px solid #1e2733 !important;
+    border-radius: 10px !important;
+}
+.leaflet-popup-tip {
+    background: #131820 !important;
+}
+
+/* --- Table row hover --- */
+#metadata-table-body tr:hover {
+    background: rgba(57, 186, 230, 0.05) !important;
+}
+
+/* --- Smooth transitions --- */
+.tab-content {
+    animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Selection --- */
+::selection {
+    background: rgba(57, 186, 230, 0.3);
+    color: #fff;
+}

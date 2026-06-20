@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ForensicEXIF — Digital Forensic Metadata Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bg: '#0a0e14',
+                        surface: '#131820',
+                        border: '#1e2733',
+                        accent: '#39bae6',
+                        'accent-dim': '#1a3a4a',
+                        danger: '#f26d78',
+                        warning: '#ffb454',
+                        success: '#7fd962',
+                        muted: '#8a9199',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-bg text-gray-200 min-h-screen font-sans antialiased">
+
+    <!-- Header -->
+    <header class="border-b border-border bg-surface/80 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-accent/15 flex items-center justify-center">
+                    <i class="fa-solid fa-fingerprint text-accent text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight">Forensic<span class="text-accent">EXIF</span></h1>
+                    <p class="text-xs text-muted -mt-0.5">Digital Forensic Metadata Analyzer</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="https://github.com" target="_blank" class="text-muted hover:text-accent transition-colors text-sm" title="GitHub">
+                    <i class="fa-brands fa-github text-lg"></i>
+                </a>
+                <span class="text-xs text-muted bg-border/50 px-2 py-1 rounded">v1.0.0</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Upload Zone -->
+        <div id="upload-section">
+            <div id="drop-zone"
+                 class="border-2 border-dashed border-border rounded-2xl p-12 text-center cursor-pointer
+                        hover:border-accent/50 hover:bg-accent-dim/10 transition-all duration-300
+                        flex flex-col items-center justify-center gap-4 min-h-[280px]">
+                <div class="w-20 h-20 rounded-2xl bg-accent/10 flex items-center justify-center mb-2">
+                    <i class="fa-solid fa-cloud-arrow-up text-accent text-3xl"></i>
+                </div>
+                <h2 class="text-xl font-semibold">Drop files here to analyze</h2>
+                <p class="text-muted text-sm max-w-md">
+                    Supports JPEG, PNG, TIFF, HEIC, MOV, MP4, RAW formats, and more.
+                    <br>Metadata is processed locally — no data leaves your machine.
+                </p>
+                <button id="browse-btn" class="mt-2 px-6 py-2.5 bg-accent text-bg font-semibold rounded-lg
+                                              hover:bg-accent/90 transition-colors text-sm">
+                    <i class="fa-solid fa-folder-open mr-2"></i>Browse Files
+                </button>
+                <input type="file" id="file-input" class="hidden" accept=".jpg,.jpeg,.png,.gif,.bmp,.tiff,.tif,.webp,.heic,.heif,.ico,.jp2,.mov,.mp4,.avi,.mkv,.webm,.m4v,.3gp,.raw,.cr2,.nef,.arw,.dng,.orf,.rw2,.pdf,.svg,.psd,.ai,.eps">
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div id="loading-section" class="hidden text-center py-16">
+            <div class="inline-flex items-center gap-3 px-6 py-3 bg-surface border border-border rounded-xl">
+                <div class="spinner"></div>
+                <span class="text-muted">Analyzing file...</span>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div id="results-section" class="hidden space-y-6">
+
+            <!-- File Overview Card -->
+            <div class="bg-surface border border-border rounded-2xl p-6">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                    <div class="flex items-start gap-4">
+                        <div id="file-icon" class="w-14 h-14 rounded-xl bg-accent/10 flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-file-image text-accent text-2xl"></i>
+                        </div>
+                        <div>
+                            <h2 id="result-filename" class="text-xl font-semibold break-all"></h2>
+                            <div class="flex flex-wrap gap-2 mt-1.5">
+                                <span id="result-ext" class="text-xs bg-accent/15 text-accent px-2 py-0.5 rounded font-mono uppercase"></span>
+                                <span id="result-size" class="text-xs bg-border/50 text-muted px-2 py-0.5 rounded"></span>
+                                <span id="result-magic" class="text-xs bg-border/50 text-muted px-2 py-0.5 rounded"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="exportReport()" class="px-4 py-2 bg-border/50 hover:bg-border text-sm rounded-lg transition-colors">
+                            <i class="fa-solid fa-download mr-1.5"></i>Export JSON
+                        </button>
+                        <button onclick="resetApp()" class="px-4 py-2 bg-border/50 hover:bg-border text-sm rounded-lg transition-colors">
+                            <i class="fa-solid fa-rotate-left mr-1.5"></i>New Analysis
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Risk Score -->
+            <div id="risk-card" class="bg-surface border border-border rounded-2xl p-6">
+                <h3 class="text-sm font-semibold text-muted uppercase tracking-wider mb-4">
+                    <i class="fa-solid fa-shield-halved mr-2"></i>Forensic Risk Assessment
+                </h3>
+                <div class="flex flex-wrap items-center gap-6">
+                    <div id="risk-gauge" class="relative w-24 h-24 flex-shrink-0">
+                        <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
+                            <circle cx="50" cy="50" r="42" fill="none" stroke="#1e2733" stroke-width="8"/>
+                            <circle id="risk-circle" cx="50" cy="50" r="42" fill="none" stroke-width="8"
+                                    stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89"/>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span id="risk-score" class="text-2xl font-bold"></span>
+                        </div>
+                    </div>
+                    <div class="flex-1 min-w-[200px]">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span id="risk-level-badge" class="px-3 py-1 rounded-full text-sm font-semibold"></span>
+                            <span id="risk-findings-count" class="text-muted text-sm"></span>
+                        </div>
+                        <div id="risk-findings" class="space-y-2 max-h-[200px] overflow-y-auto"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex gap-1 bg-border/30 p-1 rounded-xl w-fit">
+                <button class="tab-btn active" data-tab="metadata">Metadata</button>
+                <button class="tab-btn" data-tab="exiftool">ExifTool Raw</button>
+                <button class="tab-btn" data-tab="hashes">Hashes</button>
+                <button class="tab-btn" data-tab="gps" id="gps-tab-btn">GPS Map</button>
+                <button class="tab-btn" data-tab="video" id="video-tab-btn">Video Info</button>
+            </div>
+
+            <!-- Tab: Metadata -->
+            <div id="tab-metadata" class="tab-content">
+                <div class="bg-surface border border-border rounded-2xl overflow-hidden">
+                    <div class="px-6 py-4 border-b border-border flex items-center justify-between">
+                        <h3 class="font-semibold"><i class="fa-solid fa-table-list mr-2 text-accent"></i>Extracted Metadata</h3>
+                        <input type="text" id="meta-search" placeholder="Filter fields..."
+                               class="bg-bg border border-border rounded-lg px-3 py-1.5 text-sm text-gray-300
+                                      placeholder:text-muted focus:outline-none focus:border-accent/50 w-48">
+                    </div>
+                    <div class="overflow-x-auto max-h-[500px] overflow-y-auto">
+                        <table class="w-full text-sm">
+                            <thead class="sticky top-0 bg-surface">
+                                <tr class="text-left text-muted text-xs uppercase tracking-wider">
+                                    <th class="px-6 py-3 font-semibold">Field</th>
+                                    <th class="px-6 py-3 font-semibold">Value</th>
+                                </tr>
+                            </thead>
+                            <tbody id="metadata-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: ExifTool Raw -->
+            <div id="tab-exiftool" class="tab-content hidden">
+                <div class="bg-surface border border-border rounded-2xl p-6">
+                    <h3 class="font-semibold mb-4"><i class="fa-solid fa-terminal mr-2 text-accent"></i>ExifTool Raw Output</h3>
+                    <pre id="exiftool-raw" class="bg-bg border border-border rounded-xl p-4 text-xs font-mono
+                                               text-gray-300 max-h-[600px] overflow-auto whitespace-pre-wrap"></pre>
+                </div>
+            </div>
+
+            <!-- Tab: Hashes -->
+            <div id="tab-hashes" class="tab-content hidden">
+                <div class="bg-surface border border-border rounded-2xl p-6">
+                    <h3 class="font-semibold mb-4"><i class="fa-solid fa-hashtag mr-2 text-accent"></i>Cryptographic Hashes</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-bg border border-border rounded-xl p-4">
+                            <span class="text-xs text-muted uppercase tracking-wider">MD5</span>
+                            <p id="hash-md5" class="font-mono text-sm mt-1 break-all text-gray-300"></p>
+                        </div>
+                        <div class="bg-bg border border-border rounded-xl p-4">
+                            <span class="text-xs text-muted uppercase tracking-wider">SHA-1</span>
+                            <p id="hash-sha1" class="font-mono text-sm mt-1 break-all text-gray-300"></p>
+                        </div>
+                        <div class="bg-bg border border-border rounded-xl p-4">
+                            <span class="text-xs text-muted uppercase tracking-wider">SHA-256</span>
+                            <p id="hash-sha256" class="font-mono text-sm mt-1 break-all text-gray-300"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: GPS Map -->
+            <div id="tab-gps" class="tab-content hidden">
+                <div class="bg-surface border border-border rounded-2xl overflow-hidden">
+                    <div id="gps-map" class="h-[400px] w-full"></div>
+                    <div class="p-4 border-t border-border flex flex-wrap gap-4 text-sm">
+                        <div><span class="text-muted">Latitude:</span> <span id="gps-lat" class="font-mono"></span></div>
+                        <div><span class="text-muted">Longitude:</span> <span id="gps-lon" class="font-mono"></span></div>
+                        <div><span class="text-muted">Altitude:</span> <span id="gps-alt" class="font-mono"></span></div>
+                        <div>
+                            <a id="gps-gmaps" href="#" target="_blank" class="text-accent hover:underline">
+                                <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Google Maps
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Video Info -->
+            <div id="tab-video" class="tab-content hidden">
+                <div class="bg-surface border border-border rounded-2xl p-6">
+                    <h3 class="font-semibold mb-4"><i class="fa-solid fa-video mr-2 text-accent"></i>Video Stream Information</h3>
+                    <pre id="video-raw" class="bg-bg border border-border rounded-xl p-4 text-xs font-mono
+                                             text-gray-300 max-h-[600px] overflow-auto whitespace-pre-wrap"></pre>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="border-t border-border py-6 text-center text-xs text-muted">
+        ForensicEXIF v1.0.0 — Open-source digital forensic metadata analysis tool.
+        All processing happens locally. No data is ever uploaded.
+    </footer>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
