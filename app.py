@@ -360,7 +360,7 @@ def _human_size(size):
 if __name__ == "__main__":
     print("""
     ╔══════════════════════════════════════════════╗
-    ║           🔍 ForensicEXIF v1.0.0             ║
+    ║            ForensicEXIF v1.0.0               ║
     ║     Digital Forensic Metadata Analyzer       ║
     ║                                              ║
     ║  Open http://127.0.0.1:8080 in your browser  ║
